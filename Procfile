@@ -1,0 +1,1 @@
+ web: gunicorn Checklist.wsgi --log-file -

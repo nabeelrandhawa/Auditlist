@@ -1,0 +1,219 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}McDonald's Pakistan - QA Audit System{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --mcd-red: #ff0000;
+            --mcd-yellow: #ffc72c;
+            --mcd-dark-red: #cc0000;
+        }
+
+        .mcd-bg-red {
+            background-color: var(--mcd-red) !important;
+        }
+
+        .mcd-bg-yellow {
+            background-color: var(--mcd-yellow) !important;
+        }
+
+        .mcd-text-red {
+            color: var(--mcd-red) !important;
+        }
+
+        .mcd-text-yellow {
+            color: var(--mcd-yellow) !important;
+        }
+
+        .mcd-btn-primary {
+            background-color: var(--mcd-red);
+            border-color: var(--mcd-red);
+            color: white;
+            font-weight: 600;
+        }
+
+        .mcd-btn-primary:hover {
+            background-color: var(--mcd-dark-red);
+            border-color: var(--mcd-dark-red);
+            color: white;
+        }
+
+        .mcd-btn-secondary {
+            background-color: var(--mcd-yellow);
+            border-color: var(--mcd-yellow);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .mcd-btn-secondary:hover {
+            background-color: #e6b400;
+            border-color: #e6b400;
+            color: #000;
+        }
+
+        .section-card {
+            border-left: 4px solid #007bff;
+            margin-bottom: 20px;
+        }
+        .critical-question {
+            border-left: 4px solid #dc3545;
+            background-color: #fff5f5;
+        }
+        .progress-section {
+            position: sticky;
+            top: 20px;
+        }
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .score-badge {
+            font-size: 0.9em;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card-header {
+            font-weight: 600;
+        }
+
+        .min-vh-100 {
+            min-height: 100vh;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="tel"]:focus {
+            border-color: var(--mcd-red);
+            box-shadow: 0 0 0 0.2rem rgba(255, 0, 0, 0.25);
+        }
+
+        .input-group-text {
+            border-radius: 8px 0 0 8px !important;
+            border-right: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark mcd-bg-red">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:dashboard' %}">
+                <i class="fas fa-hamburger"></i> McDonald's Pakistan - QA Audit
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <!-- Core Navigation -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:dashboard' %}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:create_audit' %}">
+                            <i class="fas fa-plus-circle"></i> New Audit
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:audit_list' %}">
+                            <i class="fas fa-list"></i> All Audits
+                        </a>
+                    </li>
+                    <!-- Divider -->
+                    <li class="nav-item d-none d-lg-block">
+                        <span class="text-light mx-2">|</span>
+                    </li>
+
+                    <!-- User Account Section -->
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle"></i> {{ user.get_full_name|default:user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="fas fa-key"></i> Change Password</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <!-- Logout as POST form -->
+                                    <form id="logout-form" action="{% url 'accounts:logout' %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:register' %}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-3">
+        <div class="container text-center">
+            <small>&copy; 2025 McDonald's Pakistan - Quality Assurance Audit System</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>
